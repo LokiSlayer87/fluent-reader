@@ -1,0 +1,100 @@
+import { X, Volume2, BookmarkPlus, Check, GraduationCap } from "lucide-react";
+import { WordStatus } from "@/lib/types";
+
+type WordPopupProps = {
+  word: string;
+  translation: string;
+  pronunciation?: string;
+  context?: string;
+  status?: WordStatus;
+  position: { x: number; y: number };
+  onClose: () => void;
+  onStatusChange: (status: WordStatus) => void;
+};
+
+export default function WordPopup({
+  word,
+  translation,
+  pronunciation,
+  status,
+  position,
+  onClose,
+  onStatusChange,
+}: WordPopupProps) {
+  // Adjust position so popup doesn't go off screen
+  const style: React.CSSProperties = {
+    left: Math.min(position.x, window.innerWidth - 280),
+    top: position.y + 8,
+  };
+
+  return (
+    <>
+      {/* Backdrop */}
+      <div className="fixed inset-0 z-40" onClick={onClose} />
+
+      {/* Popup */}
+      <div
+        className="fixed z-50 w-[260px] rounded-xl bg-popover p-4 shadow-popup animate-pop"
+        style={style}
+      >
+        <div className="flex items-start justify-between">
+          <div className="flex-1">
+            <h3 className="text-lg font-semibold text-foreground font-reading">
+              {word}
+            </h3>
+            {pronunciation && (
+              <p className="text-xs text-muted-foreground mt-0.5">
+                /{pronunciation}/
+              </p>
+            )}
+          </div>
+          <button
+            onClick={onClose}
+            className="rounded-full p-1 text-muted-foreground hover:bg-muted"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <p className="mt-2 text-sm font-medium text-primary">{translation}</p>
+
+        {/* Status buttons */}
+        <div className="mt-3 flex gap-1.5">
+          <button
+            onClick={() => onStatusChange("new")}
+            className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+              status === "new"
+                ? "bg-word-new-bg text-foreground"
+                : "bg-muted text-muted-foreground hover:bg-muted/80"
+            }`}
+          >
+            <BookmarkPlus className="h-3 w-3" />
+            New
+          </button>
+          <button
+            onClick={() => onStatusChange("learning")}
+            className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+              status === "learning"
+                ? "bg-word-learning-bg text-primary"
+                : "bg-muted text-muted-foreground hover:bg-muted/80"
+            }`}
+          >
+            <GraduationCap className="h-3 w-3" />
+            Learning
+          </button>
+          <button
+            onClick={() => onStatusChange("known")}
+            className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition-colors ${
+              status === "known"
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted text-muted-foreground hover:bg-muted/80"
+            }`}
+          >
+            <Check className="h-3 w-3" />
+            Known
+          </button>
+        </div>
+      </div>
+    </>
+  );
+}
