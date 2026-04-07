@@ -91,7 +91,7 @@ export default function Index() {
           </Link>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {SAMPLE_TEXTS.map((text) => (
+          {texts.slice(0, 6).map((text) => (
             <LibraryCard key={text.id} item={text} />
           ))}
         </div>

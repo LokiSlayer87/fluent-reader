@@ -10,7 +10,8 @@ import WordPopup from "@/components/WordPopup";
 
 export default function ReaderPage() {
   const { id } = useParams<{ id: string }>();
-  const text = SAMPLE_TEXTS.find((t) => t.id === id);
+  const { getTextById } = useTextLibrary();
+  const text = getTextById(id || "");
   const { addWord, getWordStatus, updateStatus, vocab } = useVocabulary();
 
   const [selectedWord, setSelectedWord] = useState<{
