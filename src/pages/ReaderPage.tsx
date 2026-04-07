@@ -1,8 +1,8 @@
 import { useState, useMemo } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, BookOpen, BarChart3 } from "lucide-react";
-import { SAMPLE_TEXTS } from "@/lib/sample-data";
 import { MOCK_TRANSLATIONS } from "@/lib/sample-data";
+import { useTextLibrary } from "@/lib/text-store";
 import { LANGUAGES, WordStatus } from "@/lib/types";
 import { useVocabulary } from "@/lib/vocabulary-store";
 import InteractiveWord from "@/components/InteractiveWord";
@@ -10,7 +10,8 @@ import WordPopup from "@/components/WordPopup";
 
 export default function ReaderPage() {
   const { id } = useParams<{ id: string }>();
-  const text = SAMPLE_TEXTS.find((t) => t.id === id);
+  const { getTextById } = useTextLibrary();
+  const text = getTextById(id || "");
   const { addWord, getWordStatus, updateStatus, vocab } = useVocabulary();
 
   const [selectedWord, setSelectedWord] = useState<{

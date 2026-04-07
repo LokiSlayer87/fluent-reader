@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
 import { BookOpen, GraduationCap, Sparkles, ArrowRight, Library } from "lucide-react";
-import { SAMPLE_TEXTS } from "@/lib/sample-data";
+import { useTextLibrary } from "@/lib/text-store";
 import LibraryCard from "@/components/LibraryCard";
 
 export default function Index() {
+  const { texts } = useTextLibrary();
+
   return (
     <div className="min-h-screen pb-24 md:pt-16">
       {/* Hero */}
@@ -89,7 +91,7 @@ export default function Index() {
           </Link>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {SAMPLE_TEXTS.map((text) => (
+          {texts.slice(0, 6).map((text) => (
             <LibraryCard key={text.id} item={text} />
           ))}
         </div>

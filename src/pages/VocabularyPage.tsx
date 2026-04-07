@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useVocabulary } from "@/lib/vocabulary-store";
 import { LANGUAGES, WordStatus } from "@/lib/types";
 import VocabCard from "@/components/VocabCard";
-import { Search, BookmarkPlus, GraduationCap, Check } from "lucide-react";
+import { exportVocabularyCSV } from "@/lib/export-vocabulary";
+import { Search, BookmarkPlus, GraduationCap, Check, Download } from "lucide-react";
 
 const STATUS_FILTERS: { value: WordStatus | "all"; label: string; icon: typeof BookmarkPlus }[] = [
   { value: "all", label: "All", icon: Search },
@@ -34,12 +35,26 @@ export default function VocabularyPage() {
   return (
     <div className="min-h-screen pb-24 md:pt-20">
       <div className="mx-auto max-w-4xl px-4 pt-8">
-        <h1 className="font-reading text-2xl font-bold text-foreground">
-          Vocabulary
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {vocab.length} words collected across your reading.
-        </p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="font-reading text-2xl font-bold text-foreground">
+              Vocabulary
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {vocab.length} words collected across your reading.
+            </p>
+          </div>
+          {filtered.length > 0 && (
+            <button
+              onClick={() => exportVocabularyCSV(filtered)}
+              className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+              title="Export vocabulary as CSV"
+            >
+              <Download className="h-4 w-4" />
+              <span className="hidden sm:inline">Export</span>
+            </button>
+          )}
+        </div>
 
         {/* Stats */}
         <div className="mt-6 grid grid-cols-3 gap-3">
