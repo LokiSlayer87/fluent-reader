@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useVocabulary } from "@/lib/vocabulary-store";
 import { LANGUAGES, WordStatus } from "@/lib/types";
 import VocabCard from "@/components/VocabCard";
-import { Search, BookmarkPlus, GraduationCap, Check } from "lucide-react";
+import { exportVocabularyCSV } from "@/lib/export-vocabulary";
+import { Search, BookmarkPlus, GraduationCap, Check, Download } from "lucide-react";
 
 const STATUS_FILTERS: { value: WordStatus | "all"; label: string; icon: typeof BookmarkPlus }[] = [
   { value: "all", label: "All", icon: Search },
