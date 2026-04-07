@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { BookOpen, GraduationCap, Sparkles, ArrowRight, Library } from "lucide-react";
-import { SAMPLE_TEXTS } from "@/lib/sample-data";
+import { useTextLibrary } from "@/lib/text-store";
 import LibraryCard from "@/components/LibraryCard";
 
 export default function Index() {
