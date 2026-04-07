@@ -1,8 +1,8 @@
 import { useState, useMemo } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, BookOpen, BarChart3 } from "lucide-react";
-import { SAMPLE_TEXTS } from "@/lib/sample-data";
 import { MOCK_TRANSLATIONS } from "@/lib/sample-data";
+import { useTextLibrary } from "@/lib/text-store";
 import { LANGUAGES, WordStatus } from "@/lib/types";
 import { useVocabulary } from "@/lib/vocabulary-store";
 import InteractiveWord from "@/components/InteractiveWord";
