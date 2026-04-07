@@ -4,6 +4,8 @@ import { useTextLibrary } from "@/lib/text-store";
 import LibraryCard from "@/components/LibraryCard";
 
 export default function Index() {
+  const { texts } = useTextLibrary();
+
   return (
     <div className="min-h-screen pb-24 md:pt-16">
       {/* Hero */}
