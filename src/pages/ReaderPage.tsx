@@ -1,10 +1,10 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { ArrowLeft, BookOpen, BarChart3 } from "lucide-react";
-import { MOCK_TRANSLATIONS } from "@/lib/sample-data";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { useTextLibrary } from "@/lib/text-store";
 import { LANGUAGES, WordStatus } from "@/lib/types";
 import { useVocabulary } from "@/lib/vocabulary-store";
+import { translateWord } from "@/lib/translate";
 import InteractiveWord from "@/components/InteractiveWord";
 import WordPopup from "@/components/WordPopup";
 
@@ -23,6 +23,8 @@ export default function ReaderPage() {
     sentence: string;
   } | null>(null);
 
+  const [isTranslating, setIsTranslating] = useState(false);
+
   if (!text) {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -37,11 +39,10 @@ export default function ReaderPage() {
   }
 
   const lang = LANGUAGES.find((l) => l.code === text.language);
-  const dict = MOCK_TRANSLATIONS[text.language] || {};
 
   const paragraphs = text.content.split("\n\n").filter(Boolean);
 
-  const handleWordClick = (
+  const handleWordClick = async (
     e: React.MouseEvent,
     rawWord: string,
     sentence: string
@@ -49,11 +50,35 @@ export default function ReaderPage() {
     const cleanWord = rawWord.replace(/[.,;:!?"""''()—\-]/g, "").toLowerCase();
     if (!cleanWord) return;
 
-    const entry = dict[cleanWord];
-    const translation = entry?.translation || "Translation unavailable";
-    const pronunciation = entry?.pronunciation;
-
     const rect = (e.target as HTMLElement).getBoundingClientRect();
+
+    // Show popup immediately with loading state
+    setSelectedWord({
+      word: rawWord,
+      cleanWord,
+      translation: "Translating…",
+      position: { x: rect.left, y: rect.bottom },
+      sentence,
+    });
+    setIsTranslating(true);
+
+    // Check if we already have this word in vocab
+    const existingVocab = vocab.find(
+      (v) => v.word.toLowerCase() === cleanWord && v.language === text.language
+    );
+
+    let translation: string;
+    let pronunciation: string | undefined;
+
+    if (existingVocab) {
+      translation = existingVocab.translation;
+      pronunciation = existingVocab.pronunciation;
+    } else {
+      // Call AI translation
+      const result = await translateWord(cleanWord, text.language, sentence);
+      translation = result.translation;
+      pronunciation = result.pronunciation || undefined;
+    }
 
     setSelectedWord({
       word: rawWord,
@@ -63,8 +88,9 @@ export default function ReaderPage() {
       position: { x: rect.left, y: rect.bottom },
       sentence,
     });
+    setIsTranslating(false);
 
-    // Auto-add to vocab on first tap
+    // Auto-add to vocab
     addWord({
       word: cleanWord,
       translation,
@@ -173,6 +199,7 @@ export default function ReaderPage() {
           position={selectedWord.position}
           onClose={() => setSelectedWord(null)}
           onStatusChange={handleStatusChange}
+          isLoading={isTranslating}
         />
       )}
     </div>
