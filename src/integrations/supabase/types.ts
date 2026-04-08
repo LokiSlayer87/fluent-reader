@@ -14,7 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      french_dictionary: {
+        Row: {
+          english: string
+          french: string
+          id: number
+        }
+        Insert: {
+          english: string
+          french: string
+          id?: never
+        }
+        Update: {
+          english?: string
+          french?: string
+          id?: never
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
