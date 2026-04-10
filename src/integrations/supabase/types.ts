@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      books: {
+        Row: {
+          author: string | null
+          content: string
+          cover_color: string
+          created_at: string
+          id: string
+          language: string
+          read_progress: number
+          title: string
+          total_words: number
+        }
+        Insert: {
+          author?: string | null
+          content: string
+          cover_color: string
+          created_at?: string
+          id?: string
+          language: string
+          read_progress?: number
+          title: string
+          total_words?: number
+        }
+        Update: {
+          author?: string | null
+          content?: string
+          cover_color?: string
+          created_at?: string
+          id?: string
+          language?: string
+          read_progress?: number
+          title?: string
+          total_words?: number
+        }
+        Relationships: []
+      }
       french_dictionary: {
         Row: {
           english: string

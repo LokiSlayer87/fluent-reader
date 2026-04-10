@@ -10,7 +10,7 @@ import WordPopup from "@/components/WordPopup";
 
 export default function ReaderPage() {
   const { id } = useParams<{ id: string }>();
-  const { getTextById } = useTextLibrary();
+  const { getTextById, loading: textsLoading } = useTextLibrary();
   const text = getTextById(id || "");
   const { addWord, getWordStatus, updateStatus, vocab } = useVocabulary();
 
@@ -25,6 +25,14 @@ export default function ReaderPage() {
   } | null>(null);
 
   const [isTranslating, setIsTranslating] = useState(false);
+
+  if (textsLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   if (!text) {
     return (
