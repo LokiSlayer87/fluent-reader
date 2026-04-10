@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { useTextLibrary } from "@/lib/text-store";
@@ -26,6 +26,17 @@ export default function ReaderPage() {
 
   const [isTranslating, setIsTranslating] = useState(false);
 
+  const paragraphs = useMemo(() => (text?.content || "").split("\n\n").filter(Boolean), [text?.content]);
+
+  const PARAGRAPHS_PER_PAGE = 8;
+  const pages = useMemo(() => {
+    const result: string[][] = [];
+    for (let i = 0; i < paragraphs.length; i += PARAGRAPHS_PER_PAGE) {
+      result.push(paragraphs.slice(i, i + PARAGRAPHS_PER_PAGE));
+    }
+    return result.length ? result : [[]];
+  }, [paragraphs]);
+
   if (textsLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -48,8 +59,6 @@ export default function ReaderPage() {
   }
 
   const lang = LANGUAGES.find((l) => l.code === text.language);
-
-  const paragraphs = text.content.split("\n\n").filter(Boolean);
 
   const handleWordClick = async (
     e: React.MouseEvent,
@@ -177,25 +186,40 @@ export default function ReaderPage() {
       {/* Reading area */}
       <main className="mx-auto max-w-2xl px-6 py-8 md:px-8 md:py-12">
         <div className="font-reading text-lg leading-[2] text-foreground">
-          {paragraphs.map((para, pi) => (
-            <p key={pi} className="mb-6">
-              {para.split(/(\s+)/).map((token, ti) => {
-                if (/^\s+$/.test(token)) return <span key={ti}> </span>;
-                const cleanWord = token
-                  .replace(/[.,;:!?"""''()—\-]/g, "")
-                  .toLowerCase();
-                const status = getWordStatus(cleanWord, text.language);
-
+          {pages.map((pageParagraphs, pageIndex) => (
+            <div key={pageIndex}>
+              {pageParagraphs.map((para, pi) => {
+                const globalPi = pageIndex * PARAGRAPHS_PER_PAGE + pi;
                 return (
-                  <InteractiveWord
-                    key={`${pi}-${ti}`}
-                    word={token}
-                    status={status}
-                    onClick={(e) => handleWordClick(e, token, para)}
-                  />
+                  <p key={globalPi} className="mb-6">
+                    {para.split(/(\s+)/).map((token, ti) => {
+                      if (/^\s+$/.test(token)) return <span key={ti}> </span>;
+                      const cleanWord = token
+                        .replace(/[.,;:!?"""''()—-]/g, "")
+                        .toLowerCase();
+                      const status = getWordStatus(cleanWord, text.language);
+
+                      return (
+                        <InteractiveWord
+                          key={`${globalPi}-${ti}`}
+                          word={token}
+                          status={status}
+                          onClick={(e) => handleWordClick(e, token, para)}
+                        />
+                      );
+                    })}
+                  </p>
                 );
               })}
-            </p>
+              {/* Page break with page number */}
+              <div className="my-10 flex items-center gap-4">
+                <div className="h-px flex-1 bg-border" />
+                <span className="text-xs font-medium text-muted-foreground">
+                  Page {pageIndex + 1} of {pages.length}
+                </span>
+                <div className="h-px flex-1 bg-border" />
+              </div>
+            </div>
           ))}
         </div>
       </main>
