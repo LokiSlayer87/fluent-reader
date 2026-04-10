@@ -70,15 +70,16 @@ export default function ReaderPage() {
 
     let translation: string;
     let pronunciation: string | undefined;
+    let allTranslations: string[] | undefined;
 
     if (existingVocab) {
       translation = existingVocab.translation;
       pronunciation = existingVocab.pronunciation;
     } else {
-      // Call AI translation
       const result = await translateWord(cleanWord, text.language, sentence);
       translation = result.translation;
       pronunciation = result.pronunciation || undefined;
+      allTranslations = result.allTranslations;
     }
 
     setSelectedWord({
@@ -86,6 +87,7 @@ export default function ReaderPage() {
       cleanWord,
       translation,
       pronunciation,
+      allTranslations,
       position: { x: rect.left, y: rect.bottom },
       sentence,
     });
