@@ -58,6 +58,8 @@ export default function ReaderPage() {
     );
   }
 
+  const lang = LANGUAGES.find((l) => l.code === text.language);
+
   const handleWordClick = async (
     e: React.MouseEvent,
     rawWord: string,
