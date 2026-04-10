@@ -26,6 +26,17 @@ export default function ReaderPage() {
 
   const [isTranslating, setIsTranslating] = useState(false);
 
+  const paragraphs = useMemo(() => (text?.content || "").split("\n\n").filter(Boolean), [text?.content]);
+
+  const PARAGRAPHS_PER_PAGE = 8;
+  const pages = useMemo(() => {
+    const result: string[][] = [];
+    for (let i = 0; i < paragraphs.length; i += PARAGRAPHS_PER_PAGE) {
+      result.push(paragraphs.slice(i, i + PARAGRAPHS_PER_PAGE));
+    }
+    return result.length ? result : [[]];
+  }, [paragraphs]);
+
   if (textsLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -46,22 +57,6 @@ export default function ReaderPage() {
       </div>
     );
   }
-
-  const lang = LANGUAGES.find((l) => l.code === text.language);
-
-  const paragraphs = text.content.split("\n\n").filter(Boolean);
-
-  const PARAGRAPHS_PER_PAGE = 8;
-  const pages = useMemo(() => {
-    const result: string[][] = [];
-    for (let i = 0; i < paragraphs.length; i += PARAGRAPHS_PER_PAGE) {
-      result.push(paragraphs.slice(i, i + PARAGRAPHS_PER_PAGE));
-    }
-    return result.length ? result : [[]];
-  }, [paragraphs]);
-  const totalPages = pages.length;
-
-  const [currentPage, setCurrentPage] = useState(0);
 
   const handleWordClick = async (
     e: React.MouseEvent,
