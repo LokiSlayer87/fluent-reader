@@ -26,6 +26,14 @@ export default function ReaderPage() {
 
   const [isTranslating, setIsTranslating] = useState(false);
 
+  if (textsLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
   if (!text) {
     return (
       <div className="flex min-h-screen items-center justify-center">
