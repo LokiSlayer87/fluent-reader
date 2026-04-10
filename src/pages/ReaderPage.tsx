@@ -51,6 +51,18 @@ export default function ReaderPage() {
 
   const paragraphs = text.content.split("\n\n").filter(Boolean);
 
+  const PARAGRAPHS_PER_PAGE = 8;
+  const pages = useMemo(() => {
+    const result: string[][] = [];
+    for (let i = 0; i < paragraphs.length; i += PARAGRAPHS_PER_PAGE) {
+      result.push(paragraphs.slice(i, i + PARAGRAPHS_PER_PAGE));
+    }
+    return result.length ? result : [[]];
+  }, [paragraphs]);
+  const totalPages = pages.length;
+
+  const [currentPage, setCurrentPage] = useState(0);
+
   const handleWordClick = async (
     e: React.MouseEvent,
     rawWord: string,
