@@ -1,11 +1,13 @@
 import { supabase } from "@/integrations/supabase/client";
+import { lookupFrenchWord } from "./dictionary-lookup";
 
-type TranslationResult = {
+export type TranslationResult = {
   translation: string;
   pronunciation?: string | null;
+  allTranslations?: string[];
 };
 
-// In-memory cache to avoid re-translating the same word
+// In-memory cache for AI translations
 const cache = new Map<string, TranslationResult>();
 
 export async function translateWord(
@@ -16,6 +18,20 @@ export async function translateWord(
   const key = `${language}:${word}`;
   if (cache.has(key)) return cache.get(key)!;
 
+  // For French, use local dictionary first
+  if (language === "fr") {
+    const dictResult = await lookupFrenchWord(word);
+    if (dictResult) {
+      const result: TranslationResult = {
+        translation: dictResult.translation,
+        allTranslations: dictResult.allTranslations,
+      };
+      cache.set(key, result);
+      return result;
+    }
+  }
+
+  // Fallback to AI translation
   try {
     const { data, error } = await supabase.functions.invoke("translate", {
       body: { word, language, sentence },
