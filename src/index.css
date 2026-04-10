@@ -87,6 +87,17 @@
     --sidebar-accent-foreground: 40 20% 85%;
     --sidebar-border: 220 20% 20%;
     --sidebar-ring: 168 55% 45%;
+
+    /* Custom tokens – dark overrides */
+    --word-new: 40 20% 85%;
+    --word-new-bg: 45 40% 20%;
+    --word-learning: 168 55% 45%;
+    --word-learning-bg: 168 30% 18%;
+    --word-known: 220 10% 55%;
+    --word-known-bg: 0 0% 0% / 0;
+    --reader-bg: 220 25% 10%;
+    --shadow-card: 0 2px 12px hsl(0 0% 0% / 0.3);
+    --shadow-popup: 0 8px 30px hsl(0 0% 0% / 0.4);
   }
 }
 
