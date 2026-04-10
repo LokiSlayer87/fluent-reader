@@ -198,6 +198,7 @@ export default function ReaderPage() {
           word={selectedWord.word}
           translation={selectedWord.translation}
           pronunciation={selectedWord.pronunciation}
+          allTranslations={selectedWord.allTranslations}
           status={getWordStatus(selectedWord.cleanWord, text.language)}
           position={selectedWord.position}
           onClose={() => setSelectedWord(null)}
