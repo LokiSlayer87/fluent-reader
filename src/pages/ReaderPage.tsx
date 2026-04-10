@@ -19,6 +19,7 @@ export default function ReaderPage() {
     cleanWord: string;
     translation: string;
     pronunciation?: string;
+    allTranslations?: string[];
     position: { x: number; y: number };
     sentence: string;
   } | null>(null);

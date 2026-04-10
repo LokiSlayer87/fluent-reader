@@ -5,6 +5,7 @@ type WordPopupProps = {
   word: string;
   translation: string;
   pronunciation?: string;
+  allTranslations?: string[];
   context?: string;
   status?: WordStatus;
   position: { x: number; y: number };
@@ -17,6 +18,7 @@ export default function WordPopup({
   word,
   translation,
   pronunciation,
+  allTranslations,
   status,
   position,
   onClose,
@@ -28,11 +30,16 @@ export default function WordPopup({
     top: position.y + 8,
   };
 
+  // Deduplicate and limit alternate translations
+  const extras = allTranslations
+    ? [...new Set(allTranslations)].filter((t) => t !== translation).slice(0, 5)
+    : [];
+
   return (
     <>
       <div className="fixed inset-0 z-40" onClick={onClose} />
       <div
-        className="fixed z-50 w-[260px] rounded-xl bg-popover p-4 shadow-popup animate-pop"
+        className="fixed z-50 w-[280px] rounded-xl bg-popover p-4 shadow-popup animate-pop max-h-[60vh] overflow-y-auto"
         style={style}
       >
         <div className="flex items-start justify-between">
@@ -58,10 +65,24 @@ export default function WordPopup({
           {isLoading ? (
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              <span>Translating…</span>
+              <span>Looking up…</span>
             </div>
           ) : (
-            <p className="text-sm font-medium text-primary">{translation}</p>
+            <>
+              <p className="text-sm font-medium text-primary">{translation}</p>
+              {extras.length > 0 && (
+                <div className="mt-2 space-y-1">
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+                    Also means
+                  </p>
+                  {extras.map((t, i) => (
+                    <p key={i} className="text-xs text-muted-foreground">
+                      • {t}
+                    </p>
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </div>
 
