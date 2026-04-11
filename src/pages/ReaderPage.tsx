@@ -28,7 +28,7 @@ export default function ReaderPage() {
 
   const paragraphs = useMemo(() => (text?.content || "").split("\n\n").filter(Boolean), [text?.content]);
 
-  const PARAGRAPHS_PER_PAGE = 8;
+  const PARAGRAPHS_PER_PAGE = 4;
   const [currentPage, setCurrentPage] = useState(0);
 
   const pages = useMemo(() => {
