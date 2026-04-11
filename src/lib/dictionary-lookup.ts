@@ -15,7 +15,7 @@ export async function lookupFrenchWord(word: string): Promise<DictionaryResult |
   const { data, error } = await supabase
     .from("french_dictionary")
     .select("english")
-    .ilike("french", key)
+    .eq("french", key)
     .limit(20);
 
   if (error || !data || data.length === 0) return null;
