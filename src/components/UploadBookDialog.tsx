@@ -52,14 +52,71 @@ export default function UploadBookDialog({ open, onOpenChange }: UploadBookDialo
     const arrayBuffer = await f.arrayBuffer();
     const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
     const pages: string[] = [];
+
     for (let i = 1; i <= pdf.numPages; i++) {
       const page = await pdf.getPage(i);
       const content = await page.getTextContent();
-      const text = content.items
-        .map((item: any) => ("str" in item ? item.str : ""))
-        .join(" ");
-      pages.push(text);
+      const items = content.items.filter((item: any) => "str" in item) as any[];
+
+      if (items.length === 0) {
+        pages.push("");
+        continue;
+      }
+
+      // Sort items by vertical position (top to bottom), then horizontal (left to right)
+      // PDF y-axis goes bottom-up, so we sort descending by y
+      items.sort((a: any, b: any) => {
+        const ay = a.transform[5];
+        const by = b.transform[5];
+        if (Math.abs(ay - by) > 2) return by - ay; // different lines
+        return a.transform[4] - b.transform[4]; // same line, sort by x
+      });
+
+      const lines: string[] = [];
+      let currentLine = "";
+      let lastY: number | null = null;
+      let lastLineHeight = 12;
+
+      for (const item of items) {
+        const y = item.transform[5];
+        const height = item.height || Math.abs(item.transform[3]) || 12;
+
+        if (lastY !== null) {
+          const gap = lastY - y;
+
+          if (gap > height * 1.8) {
+            // Large gap → paragraph break
+            lines.push(currentLine);
+            lines.push(""); // empty line = paragraph separator
+            currentLine = item.str;
+          } else if (gap > 2) {
+            // Normal line break
+            lines.push(currentLine);
+            currentLine = item.str;
+          } else {
+            // Same line — append with space if needed
+            if (item.str === "" || item.str === " ") {
+              currentLine += " ";
+            } else if (currentLine && !currentLine.endsWith(" ") && !item.str.startsWith(" ")) {
+              currentLine += " " + item.str;
+            } else {
+              currentLine += item.str;
+            }
+          }
+        } else {
+          currentLine = item.str;
+        }
+
+        lastY = y;
+        lastLineHeight = height;
+      }
+
+      if (currentLine) lines.push(currentLine);
+
+      pages.push(lines.join("\n"));
     }
+
+    // Join pages with a clear page separator (double newline)
     return pages.join("\n\n");
   };
 
