@@ -194,43 +194,90 @@ export default function ReaderPage() {
 
       {/* Reading area */}
       <main className="mx-auto max-w-2xl px-6 py-8 md:px-8 md:py-12">
-        <div className="font-reading text-lg leading-[2] text-foreground">
-          {pages.map((pageParagraphs, pageIndex) => (
-            <div key={pageIndex}>
-              {pageParagraphs.map((para, pi) => {
-                const globalPi = pageIndex * PARAGRAPHS_PER_PAGE + pi;
-                return (
-                  <p key={globalPi} className="mb-6">
-                    {para.split(/(\s+)/).map((token, ti) => {
-                      if (/^\s+$/.test(token)) return <span key={ti}> </span>;
-                      const cleanWord = token
-                        .replace(/[.,;:!?"""''()—-]/g, "")
-                        .toLowerCase();
-                      const status = getWordStatus(cleanWord, text.language);
+        {/* Page indicator top */}
+        {totalPages > 1 && (
+          <div className="mb-6 flex items-center justify-between">
+            <button
+              onClick={() => goToPage(currentPage - 1)}
+              disabled={currentPage === 0}
+              className="flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            >
+              <ChevronLeft className="h-4 w-4" /> Previous
+            </button>
+            <span className="text-xs font-medium text-muted-foreground">
+              Page {currentPage + 1} of {totalPages}
+            </span>
+            <button
+              onClick={() => goToPage(currentPage + 1)}
+              disabled={currentPage === totalPages - 1}
+              className="flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            >
+              Next <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        )}
 
-                      return (
-                        <InteractiveWord
-                          key={`${globalPi}-${ti}`}
-                          word={token}
-                          status={status}
-                          onClick={(e) => handleWordClick(e, token, para)}
-                        />
-                      );
-                    })}
-                  </p>
-                );
-              })}
-              {/* Page break with page number */}
-              <div className="my-10 flex items-center gap-4">
-                <div className="h-px flex-1 bg-border" />
-                <span className="text-xs font-medium text-muted-foreground">
-                  Page {pageIndex + 1} of {pages.length}
-                </span>
-                <div className="h-px flex-1 bg-border" />
-              </div>
-            </div>
-          ))}
+        {/* Page content with visual border */}
+        <div className="rounded-lg border border-border bg-card p-6 md:p-10 shadow-sm min-h-[60vh]">
+          <div className="font-reading text-lg leading-[2] text-foreground">
+            {pages[currentPage]?.map((para, pi) => {
+              const globalPi = currentPage * PARAGRAPHS_PER_PAGE + pi;
+              return (
+                <p key={globalPi} className="mb-6">
+                  {para.split(/(\s+)/).map((token, ti) => {
+                    if (/^\s+$/.test(token)) return <span key={ti}> </span>;
+                    const cleanWord = token
+                      .replace(/[.,;:!?"""''()—-]/g, "")
+                      .toLowerCase();
+                    const status = getWordStatus(cleanWord, text.language);
+
+                    return (
+                      <InteractiveWord
+                        key={`${globalPi}-${ti}`}
+                        word={token}
+                        status={status}
+                        onClick={(e) => handleWordClick(e, token, para)}
+                      />
+                    );
+                  })}
+                </p>
+              );
+            })}
+          </div>
         </div>
+
+        {/* Page navigation bottom */}
+        {totalPages > 1 && (
+          <div className="mt-6 flex items-center justify-between">
+            <button
+              onClick={() => goToPage(currentPage - 1)}
+              disabled={currentPage === 0}
+              className="flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            >
+              <ChevronLeft className="h-4 w-4" /> Previous
+            </button>
+            <div className="flex items-center gap-1">
+              {Array.from({ length: totalPages }, (_, i) => (
+                <button
+                  key={i}
+                  onClick={() => goToPage(i)}
+                  className={`h-2 w-2 rounded-full transition-colors ${
+                    i === currentPage
+                      ? "bg-primary"
+                      : "bg-muted-foreground/30 hover:bg-muted-foreground/60"
+                  }`}
+                />
+              ))}
+            </div>
+            <button
+              onClick={() => goToPage(currentPage + 1)}
+              disabled={currentPage === totalPages - 1}
+              className="flex items-center gap-1 rounded-md px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            >
+              Next <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        )}
       </main>
 
       {/* Word popup */}
