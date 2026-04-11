@@ -1,6 +1,6 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { useParams, Link } from "react-router-dom";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import { useTextLibrary } from "@/lib/text-store";
 import { LANGUAGES, WordStatus } from "@/lib/types";
 import { useVocabulary } from "@/lib/vocabulary-store";
