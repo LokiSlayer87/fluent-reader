@@ -29,6 +29,8 @@ export default function ReaderPage() {
   const paragraphs = useMemo(() => (text?.content || "").split("\n\n").filter(Boolean), [text?.content]);
 
   const PARAGRAPHS_PER_PAGE = 8;
+  const [currentPage, setCurrentPage] = useState(0);
+
   const pages = useMemo(() => {
     const result: string[][] = [];
     for (let i = 0; i < paragraphs.length; i += PARAGRAPHS_PER_PAGE) {
@@ -36,6 +38,13 @@ export default function ReaderPage() {
     }
     return result.length ? result : [[]];
   }, [paragraphs]);
+
+  const totalPages = pages.length;
+
+  const goToPage = useCallback((page: number) => {
+    setCurrentPage(Math.max(0, Math.min(page, totalPages - 1)));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [totalPages]);
 
   if (textsLoading) {
     return (
