@@ -222,24 +222,31 @@ export default function ReaderPage() {
           <div className="font-reading text-lg leading-[2] text-foreground">
             {pages[currentPage]?.map((para, pi) => {
               const globalPi = currentPage * PARAGRAPHS_PER_PAGE + pi;
+              // Split paragraph by single newlines to preserve line breaks
+              const lines = para.split("\n");
               return (
                 <p key={globalPi} className="mb-6">
-                  {para.split(/(\s+)/).map((token, ti) => {
-                    if (/^\s+$/.test(token)) return <span key={ti}> </span>;
-                    const cleanWord = token
-                      .replace(/[.,;:!?"""''()—-]/g, "")
-                      .toLowerCase();
-                    const status = getWordStatus(cleanWord, text.language);
+                  {lines.map((line, li) => (
+                    <span key={`${globalPi}-line-${li}`}>
+                      {li > 0 && <br />}
+                      {line.split(/(\s+)/).map((token, ti) => {
+                        if (/^\s+$/.test(token)) return <span key={ti}> </span>;
+                        const cleanWord = token
+                          .replace(/[.,;:!?"""''()—-]/g, "")
+                          .toLowerCase();
+                        const status = getWordStatus(cleanWord, text.language);
 
-                    return (
-                      <InteractiveWord
-                        key={`${globalPi}-${ti}`}
-                        word={token}
-                        status={status}
-                        onClick={(e) => handleWordClick(e, token, para)}
-                      />
-                    );
-                  })}
+                        return (
+                          <InteractiveWord
+                            key={`${globalPi}-${li}-${ti}`}
+                            word={token}
+                            status={status}
+                            onClick={(e) => handleWordClick(e, token, line)}
+                          />
+                        );
+                      })}
+                    </span>
+                  ))}
                 </p>
               );
             })}
