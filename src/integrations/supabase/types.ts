@@ -68,6 +68,45 @@ export type Database = {
         }
         Relationships: []
       }
+      vocabulary: {
+        Row: {
+          added_at: string
+          context: string
+          encounters: number
+          id: string
+          language: string
+          last_seen: string
+          pronunciation: string | null
+          status: string
+          translation: string
+          word: string
+        }
+        Insert: {
+          added_at?: string
+          context?: string
+          encounters?: number
+          id?: string
+          language: string
+          last_seen?: string
+          pronunciation?: string | null
+          status?: string
+          translation: string
+          word: string
+        }
+        Update: {
+          added_at?: string
+          context?: string
+          encounters?: number
+          id?: string
+          language?: string
+          last_seen?: string
+          pronunciation?: string | null
+          status?: string
+          translation?: string
+          word?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
