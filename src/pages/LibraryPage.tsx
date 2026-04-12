@@ -6,7 +6,7 @@ import UploadBookDialog from "@/components/UploadBookDialog";
 import { Search, Plus } from "lucide-react";
 
 export default function LibraryPage() {
-  const { texts } = useTextLibrary();
+  const { texts, removeText } = useTextLibrary();
   const [search, setSearch] = useState("");
   const [langFilter, setLangFilter] = useState<string | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
@@ -85,7 +85,7 @@ export default function LibraryPage() {
         {/* Grid */}
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((text) => (
-            <LibraryCard key={text.id} item={text} />
+            <LibraryCard key={text.id} item={text} onDelete={removeText} />
           ))}
         </div>
 
