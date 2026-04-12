@@ -75,7 +75,6 @@ export default function UploadBookDialog({ open, onOpenChange }: UploadBookDialo
       const lines: string[] = [];
       let currentLine = "";
       let lastY: number | null = null;
-      let currentLine = "";
 
       for (const item of items) {
         const y = item.transform[5];
