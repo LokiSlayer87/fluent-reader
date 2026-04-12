@@ -1,12 +1,19 @@
 import { VocabWord } from "./types";
 
+function escapeCsvField(value: string): string {
+  if (value.includes(",") || value.includes('"') || value.includes("\n")) {
+    return `"${value.replace(/"/g, '""')}"`;
+  }
+  return value;
+}
+
 export function exportVocabularyCSV(vocab: VocabWord[]) {
   const headers = ["Word", "Translation", "Pronunciation", "Context", "Status", "Language", "Encounters", "Added"];
   const rows = vocab.map((v) => [
-    v.word,
-    v.translation,
-    v.pronunciation || "",
-    `"${v.context.replace(/"/g, '""')}"`,
+    escapeCsvField(v.word),
+    escapeCsvField(v.translation),
+    escapeCsvField(v.pronunciation || ""),
+    escapeCsvField(v.context),
     v.status,
     v.language,
     String(v.encounters),

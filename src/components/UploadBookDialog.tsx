@@ -75,7 +75,6 @@ export default function UploadBookDialog({ open, onOpenChange }: UploadBookDialo
       const lines: string[] = [];
       let currentLine = "";
       let lastY: number | null = null;
-      let lastLineHeight = 12;
 
       for (const item of items) {
         const y = item.transform[5];
@@ -108,7 +107,6 @@ export default function UploadBookDialog({ open, onOpenChange }: UploadBookDialo
         }
 
         lastY = y;
-        lastLineHeight = height;
       }
 
       if (currentLine) lines.push(currentLine);
@@ -159,7 +157,7 @@ export default function UploadBookDialog({ open, onOpenChange }: UploadBookDialo
       const wordCount = content.split(/\s+/).filter(Boolean).length;
       const coverColor = COVER_COLORS[Math.floor(Math.random() * COVER_COLORS.length)];
 
-      addText({
+      await addText({
         title: title.trim(),
         author: author.trim() || undefined,
         language,
