@@ -263,18 +263,20 @@ export default function ReaderPage() {
             >
               <ChevronLeft className="h-4 w-4" /> Previous
             </button>
-            <div className="flex items-center gap-1">
-              {Array.from({ length: totalPages }, (_, i) => (
-                <button
-                  key={i}
-                  onClick={() => goToPage(i)}
-                  className={`h-2 w-2 rounded-full transition-colors ${
-                    i === currentPage
-                      ? "bg-primary"
-                      : "bg-muted-foreground/30 hover:bg-muted-foreground/60"
-                  }`}
-                />
-              ))}
+            <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+              <span>Page</span>
+              <input
+                type="number"
+                min={1}
+                max={totalPages}
+                value={currentPage + 1}
+                onChange={(e) => {
+                  const val = parseInt(e.target.value, 10);
+                  if (!isNaN(val)) goToPage(val - 1);
+                }}
+                className="w-12 rounded-md border border-border bg-background px-2 py-1 text-center text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+              <span>of {totalPages}</span>
             </div>
             <button
               onClick={() => goToPage(currentPage + 1)}
