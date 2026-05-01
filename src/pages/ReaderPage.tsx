@@ -120,7 +120,7 @@ export default function ReaderPage() {
     setIsTranslating(false);
 
     // Auto-add to vocab
-    addWord({
+    await addWord({
       word: cleanWord,
       translation,
       pronunciation,
@@ -130,7 +130,7 @@ export default function ReaderPage() {
     });
   };
 
-  const handleStatusChange = (status: WordStatus) => {
+  const handleStatusChange = async (status: WordStatus) => {
     if (!selectedWord) return;
     const existing = vocab.find(
       (v) =>
@@ -138,23 +138,35 @@ export default function ReaderPage() {
         v.language === text.language
     );
     if (existing) {
-      updateStatus(existing.id, status);
+      await updateStatus(existing.id, status);
+    } else {
+      // Word not yet in vocab (translation still in flight) — create it now
+      await addWord({
+        word: selectedWord.cleanWord,
+        translation: selectedWord.translation,
+        pronunciation: selectedWord.pronunciation,
+        context: selectedWord.sentence,
+        status,
+        language: text.language,
+      });
     }
     setSelectedWord(null);
   };
 
-  // Stats
+  // Stats — only count words from THIS book that exist in vocab
   const textWords = text.content
     .split(/\s+/)
     .map((w) => w.replace(/[.,;:!?"""''()—\-]/g, "").toLowerCase())
     .filter(Boolean);
   const uniqueWords = [...new Set(textWords)];
-  const knownCount = uniqueWords.filter(
-    (w) => getWordStatus(w, text.language) === "known"
-  ).length;
-  const learningCount = uniqueWords.filter(
-    (w) => getWordStatus(w, text.language) === "learning"
-  ).length;
+  const uniqueSet = new Set(uniqueWords);
+  const bookVocab = vocab.filter(
+    (v) => v.language === text.language && uniqueSet.has(v.word.toLowerCase())
+  );
+  const knownCount = bookVocab.filter((v) => v.status === "known").length;
+  const learningCount = bookVocab.filter((v) => v.status === "learning").length;
+  const savedCount = bookVocab.length;
+  const unseenCount = uniqueWords.length - savedCount;
 
   return (
     <div className="min-h-screen bg-background">
@@ -179,14 +191,14 @@ export default function ReaderPage() {
           </div>
 
           <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
-            <span className="rounded-full bg-word-new-bg px-2 py-0.5">
-              {uniqueWords.length - knownCount - learningCount} new
+            <span title="Words in this book not yet saved" className="rounded-full bg-word-new-bg px-2 py-0.5">
+              {unseenCount} untapped
             </span>
-            <span className="rounded-full bg-word-learning-bg px-2 py-0.5 text-primary">
-              {learningCount}
+            <span title="Words you're learning" className="rounded-full bg-word-learning-bg px-2 py-0.5 text-primary">
+              {learningCount} learning
             </span>
-            <span className="rounded-full bg-muted px-2 py-0.5">
-              {knownCount} ✓
+            <span title="Words you know" className="rounded-full bg-muted px-2 py-0.5">
+              {knownCount} known
             </span>
           </div>
         </div>
