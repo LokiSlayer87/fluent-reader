@@ -120,7 +120,7 @@ export default function ReaderPage() {
     setIsTranslating(false);
 
     // Auto-add to vocab
-    addWord({
+    await addWord({
       word: cleanWord,
       translation,
       pronunciation,
@@ -130,7 +130,7 @@ export default function ReaderPage() {
     });
   };
 
-  const handleStatusChange = (status: WordStatus) => {
+  const handleStatusChange = async (status: WordStatus) => {
     if (!selectedWord) return;
     const existing = vocab.find(
       (v) =>
@@ -138,23 +138,35 @@ export default function ReaderPage() {
         v.language === text.language
     );
     if (existing) {
-      updateStatus(existing.id, status);
+      await updateStatus(existing.id, status);
+    } else {
+      // Word not yet in vocab (translation still in flight) — create it now
+      await addWord({
+        word: selectedWord.cleanWord,
+        translation: selectedWord.translation,
+        pronunciation: selectedWord.pronunciation,
+        context: selectedWord.sentence,
+        status,
+        language: text.language,
+      });
     }
     setSelectedWord(null);
   };
 
-  // Stats
+  // Stats — only count words from THIS book that exist in vocab
   const textWords = text.content
     .split(/\s+/)
     .map((w) => w.replace(/[.,;:!?"""''()—\-]/g, "").toLowerCase())
     .filter(Boolean);
   const uniqueWords = [...new Set(textWords)];
-  const knownCount = uniqueWords.filter(
-    (w) => getWordStatus(w, text.language) === "known"
-  ).length;
-  const learningCount = uniqueWords.filter(
-    (w) => getWordStatus(w, text.language) === "learning"
-  ).length;
+  const uniqueSet = new Set(uniqueWords);
+  const bookVocab = vocab.filter(
+    (v) => v.language === text.language && uniqueSet.has(v.word.toLowerCase())
+  );
+  const knownCount = bookVocab.filter((v) => v.status === "known").length;
+  const learningCount = bookVocab.filter((v) => v.status === "learning").length;
+  const savedCount = bookVocab.length;
+  const unseenCount = uniqueWords.length - savedCount;
 
   return (
     <div className="min-h-screen bg-background">
