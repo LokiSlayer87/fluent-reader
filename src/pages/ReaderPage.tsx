@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, Loader2, ChevronLeft, ChevronRight } from "lucide-react";
 import { useTextLibrary } from "@/lib/text-store";
@@ -8,9 +8,11 @@ import { translateWord } from "@/lib/translate";
 import InteractiveWord from "@/components/InteractiveWord";
 import WordPopup from "@/components/WordPopup";
 
+const SCROLL_KEY = (id: string) => `reader-scroll:${id}`;
+
 export default function ReaderPage() {
   const { id } = useParams<{ id: string }>();
-  const { getTextById, loading: textsLoading } = useTextLibrary();
+  const { getTextById, loading: textsLoading, updateProgress } = useTextLibrary();
   const text = getTextById(id || "");
   const { addWord, getWordStatus, updateStatus, vocab } = useVocabulary();
 
@@ -30,6 +32,8 @@ export default function ReaderPage() {
 
   const PARAGRAPHS_PER_PAGE = 4;
   const [currentPage, setCurrentPage] = useState(0);
+  const restoredRef = useRef(false);
+  const saveTimerRef = useRef<number | null>(null);
 
   const pages = useMemo(() => {
     const result: string[][] = [];
@@ -41,10 +45,52 @@ export default function ReaderPage() {
 
   const totalPages = pages.length;
 
+  // Restore saved page once when book loads
+  useEffect(() => {
+    if (!text || restoredRef.current) return;
+    const saved = (text as any).currentPage ?? 0;
+    if (saved > 0 && saved < totalPages) {
+      setCurrentPage(saved);
+    }
+    restoredRef.current = true;
+
+    // Restore in-page scroll on next frame so layout exists
+    requestAnimationFrame(() => {
+      const y = parseInt(localStorage.getItem(SCROLL_KEY(text.id)) || "0", 10);
+      if (!isNaN(y) && y > 0) window.scrollTo({ top: y });
+    });
+  }, [text, totalPages]);
+
+  // Persist scroll position within the current page (debounced)
+  useEffect(() => {
+    if (!text) return;
+    const onScroll = () => {
+      if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = window.setTimeout(() => {
+        localStorage.setItem(SCROLL_KEY(text.id), String(window.scrollY));
+      }, 200);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+    };
+  }, [text]);
+
+  // Save current page to DB whenever it changes (after initial restore)
+  useEffect(() => {
+    if (!text || !restoredRef.current) return;
+    const progress = totalPages > 1 ? (currentPage + 1) / totalPages : 1;
+    updateProgress(text.id, currentPage, progress);
+  }, [currentPage, text, totalPages, updateProgress]);
+
   const goToPage = useCallback((page: number) => {
-    setCurrentPage(Math.max(0, Math.min(page, totalPages - 1)));
+    const next = Math.max(0, Math.min(page, totalPages - 1));
+    setCurrentPage(next);
+    if (text) localStorage.removeItem(SCROLL_KEY(text.id));
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [totalPages]);
+  }, [totalPages, text]);
+
 
   if (textsLoading) {
     return (

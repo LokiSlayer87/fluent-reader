@@ -1,0 +1,1 @@
+ALTER TABLE public.books ADD COLUMN IF NOT EXISTS current_page integer NOT NULL DEFAULT 0;

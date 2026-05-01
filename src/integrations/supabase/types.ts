@@ -20,6 +20,7 @@ export type Database = {
           content: string
           cover_color: string
           created_at: string
+          current_page: number
           id: string
           language: string
           read_progress: number
@@ -31,6 +32,7 @@ export type Database = {
           content: string
           cover_color: string
           created_at?: string
+          current_page?: number
           id?: string
           language: string
           read_progress?: number
@@ -42,6 +44,7 @@ export type Database = {
           content?: string
           cover_color?: string
           created_at?: string
+          current_page?: number
           id?: string
           language?: string
           read_progress?: number
