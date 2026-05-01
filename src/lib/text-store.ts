@@ -2,11 +2,12 @@ import { useState, useCallback, useEffect } from "react";
 import { TextContent } from "./types";
 import { supabase } from "@/integrations/supabase/client";
 
+type TextWithProgress = TextContent & { currentPage: number };
+
 export function useTextLibrary() {
-  const [texts, setTexts] = useState<TextContent[]>([]);
+  const [texts, setTexts] = useState<TextWithProgress[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Fetch books from database on mount
   useEffect(() => {
     const fetchBooks = async () => {
       const { data, error } = await supabase
@@ -18,7 +19,7 @@ export function useTextLibrary() {
         console.error("Failed to fetch books:", error);
       } else if (data) {
         setTexts(
-          data.map((row) => ({
+          data.map((row: any) => ({
             id: row.id,
             title: row.title,
             author: row.author || undefined,
@@ -27,6 +28,7 @@ export function useTextLibrary() {
             coverColor: row.cover_color,
             totalWords: row.total_words,
             readProgress: row.read_progress,
+            currentPage: row.current_page ?? 0,
             addedAt: new Date(row.created_at),
           }))
         );
@@ -51,21 +53,23 @@ export function useTextLibrary() {
         .select()
         .single();
 
-      if (error) {
+      if (error || !data) {
         console.error("Failed to save book:", error);
         return "";
       }
 
-      const newText: TextContent = {
-        id: data.id,
-        title: data.title,
-        author: data.author || undefined,
-        language: data.language,
-        content: data.content,
-        coverColor: data.cover_color,
-        totalWords: data.total_words,
-        readProgress: data.read_progress,
-        addedAt: new Date(data.created_at),
+      const row: any = data;
+      const newText: TextWithProgress = {
+        id: row.id,
+        title: row.title,
+        author: row.author || undefined,
+        language: row.language,
+        content: row.content,
+        coverColor: row.cover_color,
+        totalWords: row.total_words,
+        readProgress: row.read_progress,
+        currentPage: row.current_page ?? 0,
+        addedAt: new Date(row.created_at),
       };
       setTexts((prev) => [newText, ...prev]);
       return newText.id;
@@ -82,12 +86,28 @@ export function useTextLibrary() {
     setTexts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const getTextById = useCallback(
-    (id: string) => {
-      return texts.find((t) => t.id === id);
+  const updateProgress = useCallback(
+    async (id: string, currentPage: number, readProgress: number) => {
+      // Optimistic local update
+      setTexts((prev) =>
+        prev.map((t) =>
+          t.id === id ? { ...t, currentPage, readProgress } : t
+        )
+      );
+      const { error } = await supabase
+        .from("books")
+        .update({ current_page: currentPage, read_progress: readProgress } as any)
+        .eq("id", id);
+      if (error) console.error("Failed to save progress:", error);
     },
+    []
+  );
+
+  const getTextById = useCallback(
+    (id: string) => texts.find((t) => t.id === id),
     [texts]
   );
 
-  return { texts, addText, removeText, getTextById, loading };
+  return { texts, addText, removeText, updateProgress, getTextById, loading };
 }
+
