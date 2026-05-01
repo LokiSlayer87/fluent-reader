@@ -191,14 +191,14 @@ export default function ReaderPage() {
           </div>
 
           <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
-            <span className="rounded-full bg-word-new-bg px-2 py-0.5">
-              {uniqueWords.length - knownCount - learningCount} new
+            <span title="Words in this book not yet saved" className="rounded-full bg-word-new-bg px-2 py-0.5">
+              {unseenCount} untapped
             </span>
-            <span className="rounded-full bg-word-learning-bg px-2 py-0.5 text-primary">
-              {learningCount}
+            <span title="Words you're learning" className="rounded-full bg-word-learning-bg px-2 py-0.5 text-primary">
+              {learningCount} learning
             </span>
-            <span className="rounded-full bg-muted px-2 py-0.5">
-              {knownCount} ✓
+            <span title="Words you know" className="rounded-full bg-muted px-2 py-0.5">
+              {knownCount} known
             </span>
           </div>
         </div>
