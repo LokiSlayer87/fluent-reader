@@ -1,5 +1,4 @@
 import { supabase } from "@/integrations/supabase/client";
-import { lookupFrenchWord } from "./dictionary-lookup";
 
 export type TranslationResult = {
   translation: string;
@@ -9,6 +8,8 @@ export type TranslationResult = {
 
 // In-memory cache for AI translations
 const cache = new Map<string, TranslationResult>();
+// Dedupe in-flight requests for the same word
+const inflight = new Map<string, Promise<TranslationResult>>();
 
 export async function translateWord(
   word: string,
@@ -17,21 +18,9 @@ export async function translateWord(
 ): Promise<TranslationResult> {
   const key = `${language}:${word}`;
   if (cache.has(key)) return cache.get(key)!;
+  if (inflight.has(key)) return inflight.get(key)!;
 
-  // For French, use local dictionary first
-  if (language === "fr") {
-    const dictResult = await lookupFrenchWord(word);
-    if (dictResult) {
-      const result: TranslationResult = {
-        translation: dictResult.translation,
-        allTranslations: dictResult.allTranslations,
-      };
-      cache.set(key, result);
-      return result;
-    }
-  }
-
-  // Fallback to AI translation
+  const promise = (async (): Promise<TranslationResult> => {
   try {
     const { data, error } = await supabase.functions.invoke("translate", {
       body: { word, language, sentence },
